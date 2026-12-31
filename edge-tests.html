@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SignalCraft - Edge Case Tests</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            padding: 40px;
+        }
+
+        main {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #4338ca;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .pass {
+            color: #15803d;
+            background: #dcfce7;
+            padding: 12px;
+            border-radius: 6px;
+        }
+
+        .fail {
+            color: #b91c1c;
+            background: #fee2e2;
+            padding: 12px;
+            border-radius: 6px;
+        }
+
+        .summary {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        a {
+            color: #4338ca;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+    <main>
+
+        <h1>SignalCraft — Edge Case Tests</h1>
+
+        <p>
+            Controlled synthetic test data.
+            No real news articles are fetched,
+            and no outreach messages are sent.
+        </p>
+
+        <p>
+            These tests isolate extraction,
+            evidence screening and the human-review gate.
+            Relevance scores are supplied as test fixtures.
+        </p>
+
+        <div class="card">
+
+            <div id="summary" class="summary">
+
+                Running tests...
+
+            </div>
+
+        </div>
+
+        <div id="results"></div>
+
+        <a href="./index.html">
+            Return to SignalCraft
+        </a>
+
+    </main>
+
+
+    <script src="./signals.js"></script>
+
+
+    <script type="module">
+
+        import {
+            verifyAndSelectHook
+        } from "./verification.js";
+
+
+        import {
+            generateOutreachDraft
+        } from "./outreach.js";
+
+
+        // Fictional prospect for testing only
+        const prospect = {
+
+            prospectName: "Alex Morgan",
+
+            companyName: "Northstar Labs",
+
+            designation: "CTO",
+
+            productDescription: "Cloud infrastructure"
+
+        };
+
+
+        // Fictional article 1
+        const articleA = {
+
+            title:
+                "Northstar Labs launches Atlas cloud platform in Boston",
+
+            url:
+                "https://example.com/launch",
+
+            source:
+                "example.com",
+
+            indexedDate:
+                new Date().toISOString(),
+
+            dateType:
+                "Fixture date",
+
+            researchProvider:
+                "Synthetic fixture"
+
+        };
+
+
+        // Fictional contradictory article
+        const articleB = {
+
+            ...articleA,
+
+            title:
+                "Northstar Labs Atlas cloud platform rollout postponed in Boston",
+
+            url:
+                "https://example.org/rollout",
+
+            source:
+                "example.org"
+
+        };
+
+
+        // Create controlled ranked signals
+        function createTestSignals(
+            articles,
+            productScore = 8,
+            roleScore = 6
+        ) {
+
+            const signals = extractSignals(
+                articles,
+                prospect
+            );
+
+
+            return signals.map(signal => ({
+
+                ...signal,
+
+                scores: {
+
+                    product: productScore,
+
+                    role: roleScore,
+
+                    credibility: null,
+
+                    recency: 10
+
+                },
+
+
+                totalScore:
+
+                    productScore * 3.5 +
+
+                    roleScore * 3 +
+
+                    15
+
+            }));
+        }
+
+
+        const results =
+            document.getElementById("results");
+
+        let passed = 0;
+
+        let failed = 0;
+
+
+        // Display a test result
+        function displayTest(
+            name,
+            expected,
+            success,
+            actual
+        ) {
+
+            const card =
+                document.createElement("div");
+
+            card.className = "card";
+
+
+            const heading =
+                document.createElement("h2");
+
+            heading.textContent = name;
+
+
+            const expectedText =
+                document.createElement("p");
+
+            expectedText.textContent =
+                "Expected: " + expected;
+
+
+            const actualText =
+                document.createElement("p");
+
+            actualText.textContent =
+                "Actual: " + actual;
+
+
+            const status =
+                document.createElement("div");
+
+            status.className =
+                success ? "pass" : "fail";
+
+            status.textContent =
+                success ? "PASS" : "FAIL";
+
+
+            card.append(
+
+                heading,
+
+                expectedText,
+
+                actualText,
+
+                status
+
+            );
+
+
+            results.appendChild(card);
+
+
+            if (success) {
+
+                passed++;
+
+            } else {
+
+                failed++;
+            }
+        }
+
+
+        async function runTest(
+            name,
+            expected,
+            test
+        ) {
+
+            try {
+
+                const result = await test();
+
+                displayTest(
+
+                    name,
+
+                    expected,
+
+                    result.success,
+
+                    result.actual
+
+                );
+
+            } catch (error) {
+
+                displayTest(
+
+                    name,
+
+                    expected,
+
+                    false,
+
+                    error.message
+
+                );
+            }
+        }
+
+
+        // EDGE CASE 1
+        await runTest(
+
+            "Edge Case 1 — Insufficient Information",
+
+            "No candidate signals and no recommended hook.",
+
+            async function () {
+
+                const signals =
+                    createTestSignals([]);
+
+
+                const result =
+                    verifyAndSelectHook(
+
+                        signals,
+
+                        prospect
+
+                    );
+
+
+                return {
+
+                    success:
+
+                        signals.length === 0 &&
+
+                        result.recommendedHook === null,
+
+                    actual:
+
+                        signals.length +
+
+                        " signals found; " +
+
+                        (
+                            result.recommendedHook
+
+                                ? "hook selected"
+
+                                : "no hook selected"
+                        )
+                };
+            }
+        );
+
+
+        // EDGE CASE 2
+        await runTest(
+
+            "Edge Case 2 — Irrelevant Business Signals",
+
+            "A signal with insufficient product relevance is rejected.",
+
+            async function () {
+
+                const signals =
+                    createTestSignals(
+
+                        [articleA],
+
+                        1,
+
+                        6
+
+                    );
+
+
+                const result =
+                    verifyAndSelectHook(
+
+                        signals,
+
+                        prospect
+
+                    );
+
+
+                const signal = result.signals[0];
+
+
+                const rejectedForRelevance =
+
+                    signal.rejectionReasons.some(reason =>
+
+                        reason.includes(
+                            "Insufficient product relevance"
+                        )
+
+                    );
+
+
+                return {
+
+                    success:
+
+                        result.recommendedHook === null &&
+
+                        rejectedForRelevance,
+
+                    actual:
+
+                        signal.rejectionReasons.join(" ")
+
+                };
+            }
+        );
+
+
+        // EDGE CASE 3
+        await runTest(
+
+            "Edge Case 3 — Conflicting Evidence",
+
+            "Potentially contradictory reporting blocks hook selection.",
+
+            async function () {
+
+                const signals =
+                    createTestSignals([
+
+                        articleA,
+
+                        articleB
+
+                    ]);
+
+
+                const result =
+                    verifyAndSelectHook(
+
+                        signals,
+
+                        prospect
+
+                    );
+
+
+                const conflictsDetected =
+
+                    result.signals.every(signal =>
+
+                        signal.conflicts.length > 0
+
+                    );
+
+
+                return {
+
+                    success:
+
+                        conflictsDetected &&
+
+                        result.recommendedHook === null,
+
+                    actual:
+
+                        "Conflicts detected: " +
+
+                        conflictsDetected +
+
+                        "; hook selected: " +
+
+                        Boolean(result.recommendedHook)
+
+                };
+            }
+        );
+
+
+        // EDGE CASE 4
+        await runTest(
+
+            "Edge Case 4 — Unverified Prospect Identity",
+
+            "Company-level evidence requires human confirmation before draft generation.",
+
+            async function () {
+
+                const signals =
+                    createTestSignals([articleA]);
+
+
+                const result =
+                    verifyAndSelectHook(
+
+                        signals,
+
+                        prospect
+
+                    );
+
+
+                const hook = result.recommendedHook;
+
+
+                if (!hook) {
+
+                    return {
+
+                        success: false,
+
+                        actual: "No candidate hook available."
+
+                    };
+                }
+
+
+                let generationBlocked = false;
+
+
+                try {
+
+                    await generateOutreachDraft(
+
+                        prospect,
+
+                        hook
+
+                    );
+
+
+                } catch (error) {
+
+                    generationBlocked =
+
+                        error.message.includes(
+                            "reviewed outreach hook"
+                        );
+                }
+
+
+                return {
+
+                    success:
+
+                        hook.scope === "Company-level candidate" &&
+
+                        hook.prospectMentioned === false &&
+
+                        generationBlocked,
+
+                    actual:
+
+                        "Scope: " + hook.scope +
+
+                        "; unreviewed draft generation blocked: " +
+
+                        generationBlocked
+
+                };
+            }
+        );
+
+
+        // Final test summary
+        document.getElementById("summary").textContent =
+
+            passed + " / " + (passed + failed) +
+
+            " edge case tests passed.";
+
+
+    </script>
+
+</body>
+
+</html>

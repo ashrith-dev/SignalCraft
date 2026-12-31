@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#111827">
+
+    <title>SignalCraft</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+
+<body>
+
+<div class="app-shell">
+
+
+    <!-- Sidebar navigation -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+
+            <div class="brand-mark" aria-hidden="true">
+                S
+            </div>
+
+            <div>
+
+                <strong>SignalCraft</strong>
+
+                <p>Personalised outreach</p>
+
+            </div>
+
+        </div>
+
+
+        <nav class="workspace-nav"
+             aria-label="Workspace navigation">
+
+
+            <button type="button"
+                    class="nav-button"
+                    data-view="outreach"
+                    aria-controls="outreachView"
+                    aria-current="page">
+
+                <span class="nav-icon" aria-hidden="true">+</span>
+
+                New outreach
+
+            </button>
+
+
+            <button type="button"
+                    class="nav-button"
+                    data-view="research"
+                    aria-controls="researchView">
+
+                <span class="nav-icon" aria-hidden="true">⌕</span>
+
+                Research findings
+
+            </button>
+
+
+            <button type="button"
+                    class="nav-button"
+                    data-view="signals"
+                    aria-controls="signalsView">
+
+                <span class="nav-icon" aria-hidden="true">≡</span>
+
+                Ranked signals
+
+            </button>
+
+
+            <button type="button"
+                    class="nav-button"
+                    data-view="source"
+                    aria-controls="sourceView">
+
+                <span class="nav-icon" aria-hidden="true">✓</span>
+
+                Source review
+
+            </button>
+
+
+            <button type="button"
+                    class="nav-button"
+                    data-view="draft"
+                    aria-controls="draftView">
+
+                <span class="nav-icon" aria-hidden="true">✎</span>
+
+                Outreach draft
+
+            </button>
+
+
+            <button type="button"
+                    class="nav-button"
+                    data-view="history"
+                    aria-controls="historyView">
+
+                <span class="nav-icon" aria-hidden="true">◷</span>
+
+                Past runs
+
+            </button>
+
+
+        </nav>
+
+
+        <div class="sidebar-footer">
+
+            <span class="local-dot" aria-hidden="true"></span>
+
+            Browser-local run history
+
+        </div>
+
+
+    </aside>
+
+
+    <!-- Main workspace -->
+
+    <main class="workspace">
+
+
+        <header class="workspace-header">
+
+            <div>
+
+                <h1 id="workspaceTitle" tabindex="-1">
+                    New outreach
+                </h1>
+
+                <p id="workspaceDescription">
+                    Define the prospect and your offering to start
+                    a research-backed outreach draft.
+                </p>
+
+            </div>
+
+        </header>
+
+
+        <div class="workspace-grid">
+
+
+            <div class="workspace-content">
+
+
+                <!-- New outreach view -->
+
+                <div id="outreachView"
+                     class="workspace-view">
+
+
+                    <section class="form-card">
+
+                        <h2>Prospect details</h2>
+
+
+                        <form id="prospectForm" novalidate>
+
+
+                            <div class="form-grid">
+
+
+                                <div class="form-group">
+
+                                    <label for="prospectName">
+                                        Prospect Name *
+                                    </label>
+
+                                    <input type="text"
+                                           id="prospectName"
+                                           placeholder="e.g. Satya Nadella"
+                                           required>
+
+                                </div>
+
+
+                                <div class="form-group">
+
+                                    <label for="companyName">
+                                        Company Name *
+                                    </label>
+
+                                    <input type="text"
+                                           id="companyName"
+                                           placeholder="e.g. Microsoft"
+                                           required>
+
+                                </div>
+
+
+                                <div class="form-group">
+
+                                    <label for="designation">
+                                        Job Designation
+                                    </label>
+
+                                    <input type="text"
+                                           id="designation"
+                                           placeholder="e.g. Head of Operations">
+
+                                </div>
+
+
+                                <div class="form-group">
+
+                                    <label for="linkedinUrl">
+                                        LinkedIn Profile URL
+                                    </label>
+
+                                    <input type="url"
+                                           id="linkedinUrl"
+                                           placeholder="https://linkedin.com/in/...">
+
+                                </div>
+
+
+                            </div>
+
+
+                            <div class="form-group">
+
+                                <label for="productDescription">
+                                    Product / Service Description *
+                                </label>
+
+                                <textarea id="productDescription"
+                                          rows="5"
+                                          placeholder="Describe what you are offering..."
+                                          required></textarea>
+
+                            </div>
+
+
+                            <button type="submit"
+                                    class="primary-action">
+
+                                Research Prospect
+
+                                <span aria-hidden="true">→</span>
+
+                            </button>
+
+
+                            <div id="statusMessage"
+                                 role="status"
+                                 aria-live="polite"></div>
+
+
+                        </form>
+
+
+                    </section>
+
+
+                </div>
+
+
+                <!-- Research view -->
+
+                <div id="researchView"
+                     class="workspace-view"
+                     hidden>
+
+
+                    <div class="empty-state"
+                         id="researchEmpty">
+
+                        <h2>No research yet</h2>
+
+                        <p>
+                            Start a prospect workflow to collect
+                            company and prospect news.
+                        </p>
+
+                        <button type="button"
+                                class="secondary-action"
+                                data-go="outreach">
+
+                            Go to new outreach
+
+                        </button>
+
+                    </div>
+
+
+                    <section class="form-card research-card"
+                             id="researchSection"
+                             hidden>
+
+                        <h2>Research Findings</h2>
+
+                        <p id="researchSummary"></p>
+
+                        <p id="researchNotes"
+                           class="description"></p>
+
+                        <div id="researchResults"></div>
+
+
+                        <p class="source-credit">
+
+                            Search providers:
+
+                            <a href="https://www.gdeltproject.org/"
+                               target="_blank"
+                               rel="noopener noreferrer">
+
+                                GDELT
+
+                            </a>
+
+                            and
+
+                            <a href="https://hn.algolia.com/"
+                               target="_blank"
+                               rel="noopener noreferrer">
+
+                                Hacker News
+
+                            </a>
+
+                        </p>
+
+                    </section>
+
+
+                </div>
+
+
+                <!-- Ranked signals view -->
+
+                <div id="signalsView"
+                     class="workspace-view"
+                     hidden>
+
+
+                    <div class="empty-state"
+                         id="signalsEmpty">
+
+                        <h2>No ranked signals yet</h2>
+
+                        <p>
+                            Signals will appear here after
+                            research and relevance ranking.
+                        </p>
+
+                        <button type="button"
+                                class="secondary-action"
+                                data-go="outreach">
+
+                            Go to new outreach
+
+                        </button>
+
+                    </div>
+
+
+                    <section class="form-card research-card"
+                             id="signalsSection"
+                             hidden>
+
+                        <h2>Extracted Business Signals</h2>
+
+                        <p id="signalsSummary"></p>
+
+                        <p class="description">
+                            Candidate signals identified from article headlines.
+                            Supporting claims require verification.
+                        </p>
+
+                        <div id="signalsResults"></div>
+
+                    </section>
+
+
+                </div>
+
+
+                <!-- Source review view -->
+
+                <div id="sourceView"
+                     class="workspace-view"
+                     hidden>
+
+
+                    <div class="empty-state"
+                         id="sourceEmpty">
+
+                        <h2>No hook to review yet</h2>
+
+                        <p>
+                            Complete research and evidence screening
+                            to review a suitable hook.
+                        </p>
+
+                        <button type="button"
+                                class="secondary-action"
+                                data-go="signals">
+
+                            View ranked signals
+
+                        </button>
+
+                    </div>
+
+
+                </div>
+
+
+                <!-- Outreach draft view -->
+
+                <div id="draftView"
+                     class="workspace-view"
+                     hidden>
+
+
+                    <div class="empty-state"
+                         id="draftEmpty">
+
+                        <h2>No draft generated yet</h2>
+
+                        <p>
+                            Review a suitable source and confirm
+                            the hook before generating a draft.
+                        </p>
+
+                        <button type="button"
+                                class="secondary-action"
+                                data-go="source">
+
+                            Go to source review
+
+                        </button>
+
+                    </div>
+
+
+                </div>
+
+
+                <!-- Saved runs view -->
+
+                <div id="historyView"
+                     class="workspace-view"
+                     hidden>
+                </div>
+
+
+            </div>
+
+
+            <!-- Persistent progress panel -->
+
+            <aside class="progress-column"
+                   aria-label="Current workflow">
+
+
+                <section class="form-card workflow-card"
+                         id="workflowProgress"
+                         aria-labelledby="workflowTitle">
+
+
+                    <div class="workflow-heading">
+
+                        <h2 id="workflowTitle">
+                            Workflow progress
+                        </h2>
+
+                        <span id="workflowState"
+                              class="workflow-state"
+                              data-state="pending">
+
+                            Ready to start
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="workflow-meta">
+
+                        <span id="workflowCount">
+                            0 of 8 stages finished
+                        </span>
+
+                        <span id="workflowPercent">
+                            0%
+                        </span>
+
+                    </div>
+
+
+                    <progress id="workflowBar"
+                              max="8"
+                              value="0"
+                              aria-label="Finished workflow stages">
+                    </progress>
+
+
+                    <ol id="workflowSteps"
+                        class="workflow-steps">
+                    </ol>
+
+
+                </section>
+
+
+            </aside>
+
+
+        </div>
+
+
+    </main>
+
+
+</div>
+
+
+<script src="research.js"></script>
+
+<script src="signals.js"></script>
+
+<script src="app.js"></script>
+
+<script src="progress.js"></script>
+
+<script src="layout.js"></script>
+
+
+</body>
+
+</html>
